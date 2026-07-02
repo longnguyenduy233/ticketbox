@@ -172,11 +172,11 @@ Total inventory = 500.
 
 ---
 
-# Phase 3 — Repository Layer
+# Phase 3 — Repository Layer ✅
 
 ---
 
-* [ ] Generic Repository
+* [x] Generic Repository
 
 ### Acceptance Criteria
 
@@ -190,7 +190,7 @@ Supports:
 
 ---
 
-* [ ] Specification Pattern
+* [x] Specification Pattern
 
 ### Acceptance Criteria
 

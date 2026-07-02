@@ -1,0 +1,26 @@
+@use '@angular/material' as mat;
+
+// Angular Material 3 theming. `mat.theme` wires color/typography/density system-wide.
+html {
+  color-scheme: light dark;
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+      tertiary: mat.$blue-palette,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', sans-serif;
+}

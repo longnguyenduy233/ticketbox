@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# .NET
+[Bb]in/
+[Oo]bj/
+*.user
+.vs/
+
+# Editor / tooling
+.cursor/
+.vscode/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Env / secrets
+*.env
+appsettings.*.local.json

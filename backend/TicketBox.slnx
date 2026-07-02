@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TicketBox.Api/TicketBox.Api.csproj" />
+    <Project Path="src/TicketBox.Core/TicketBox.Core.csproj" />
+    <Project Path="src/TicketBox.Infrastructure/TicketBox.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TicketBox.UnitTests/TicketBox.UnitTests.csproj" />
+  </Folder>
+</Solution>

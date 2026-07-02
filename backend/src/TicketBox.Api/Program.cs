@@ -1,5 +1,10 @@
+using System.Text.Json.Serialization;
+using Microsoft.Extensions.Options;
 using Serilog;
 using TicketBox.Api.Middleware;
+using TicketBox.Core.Events;
+using TicketBox.Core.Interfaces;
+using TicketBox.Core.Services;
 using TicketBox.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,7 +15,18 @@ builder.Host.UseSerilog((context, services, configuration) => configuration
     .ReadFrom.Services(services)
     .Enrich.FromLogContext());
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // Serialize enums (e.g. BookingStatus) as readable strings instead of integers.
+    .AddJsonOptions(options =>
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Concert metadata from configuration, exposed as a plain singleton for domain services.
+builder.Services.Configure<EventInfo>(builder.Configuration.GetSection(EventInfo.SectionName));
+builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<EventInfo>>().Value);
+builder.Services.AddSingleton(TimeProvider.System);
+
+// Application/domain services.
+builder.Services.AddScoped<IEventService, EventService>();
 
 // OpenAPI/Swagger so the API surface is browsable during development.
 builder.Services.AddEndpointsApiExplorer();

@@ -203,11 +203,11 @@ Supports:
 
 ---
 
-# Phase 4 — Event API
+# Phase 4 — Event API ✅
 
 ---
 
-* [ ] Get Event API
+* [x] Get Event API
 
 ```http
 GET /api/events

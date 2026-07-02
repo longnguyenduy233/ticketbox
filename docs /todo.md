@@ -104,11 +104,11 @@ Below is a practical implementation roadmap for **TicketBox**. The tasks are ord
 
 ---
 
-# Phase 2 — Database Design
+# Phase 2 — Database Design ✅
 
 ---
 
-* [ ] Create TicketType Entity
+* [x] Create TicketType Entity
 
 ### Acceptance Criteria
 
@@ -124,7 +124,7 @@ Migration succeeds.
 
 ---
 
-* [ ] Create Reservation Entity
+* [x] Create Reservation Entity
 
 ### Acceptance Criteria
 
@@ -142,7 +142,7 @@ Relationships are configured.
 
 ---
 
-* [ ] Create Order Entity
+* [x] Create Order Entity
 
 ### Acceptance Criteria
 
@@ -158,7 +158,7 @@ Migration succeeds.
 
 ---
 
-* [ ] Seed Database
+* [x] Seed Database
 
 ### Acceptance Criteria
 

@@ -708,6 +708,22 @@ Tables:
 * Orders
 * Users (optional for future authentication support)
 
+### Local Environment (Docker)
+
+SQL Server must run in a Docker container for local development so the database
+is reproducible and requires no manual installation.
+
+Requirements:
+
+* A `docker-compose.yml` at the repository root defines a `sqlserver` service using
+  the official `mcr.microsoft.com/mssql/server:2022-latest` image (Developer edition).
+* The container exposes port **1433** and persists data in a named Docker volume so
+  seeded data survives container restarts.
+* The `sa` password is supplied via the `MSSQL_SA_PASSWORD` environment variable
+  (see `.env.example`) and must match the API's `DefaultConnection` connection string.
+* A container healthcheck reports readiness only once SQL Server accepts connections.
+* Developers start the database with `docker compose up -d sqlserver`.
+
 ---
 
 # 16. Seed Data
@@ -763,6 +779,11 @@ Total:
 * Optimistic concurrency control
 * Structured logging
 * Global exception handling
+
+## Infrastructure / DevOps
+
+* Docker & Docker Compose
+* SQL Server runs as a Docker container for local development
 
 ---
 

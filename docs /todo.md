@@ -22,11 +22,23 @@ Below is a practical implementation roadmap for **TicketBox**. The tasks are ord
 
 ---
 
+* [x] Setup Docker for SQL Server
+
+### Acceptance Criteria
+
+* `docker-compose.yml` defines a SQL Server 2022 service.
+* `docker compose up -d sqlserver` starts the container.
+* Data persists across restarts via a named volume.
+* Container healthcheck reports healthy once SQL Server accepts connections.
+* The `sa` password matches the API `DefaultConnection` connection string.
+
+---
+
 * [x] Configure Entity Framework Core
 
 ### Acceptance Criteria
 
-* SQL Server connection works.
+* SQL Server connection works (against the Docker container).
 * Database migrations can be created.
 * Database can be updated using migrations.
 

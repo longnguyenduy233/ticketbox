@@ -484,11 +484,11 @@ No page refresh required.
 
 ---
 
-# Phase 12 — Admin Dashboard
+# Phase 12 — Admin Dashboard ✅
 
 ---
 
-* [ ] Dashboard API
+* [x] Dashboard API
 
 ### Acceptance Criteria
 
@@ -501,7 +501,7 @@ Returns
 
 ---
 
-* [ ] Dashboard UI
+* [x] Dashboard UI
 
 ### Acceptance Criteria
 
@@ -513,7 +513,7 @@ Displays
 
 ---
 
-* [ ] Active Reservation Table
+* [x] Active Reservation Table
 
 ### Acceptance Criteria
 

@@ -39,6 +39,7 @@ public static class DependencyInjection
 
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         // Periodically releases expired holds back to inventory (spec §14 Background Services).
         services.AddHostedService<ReservationCleanupWorker>();

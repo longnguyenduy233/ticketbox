@@ -1,0 +1,111 @@
+<mat-toolbar color="primary" class="admin-toolbar">
+  <a routerLink="/" class="brand" aria-label="Back to home">TicketBox</a>
+  <span class="spacer"></span>
+  <span class="admin-toolbar__label">Admin</span>
+</mat-toolbar>
+
+<main class="admin">
+  <header class="admin__header">
+    <h1>Dashboard</h1>
+    <button mat-stroked-button (click)="reload()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </header>
+
+  @if (error(); as error) {
+    <p class="admin__error" role="alert">{{ error }}</p>
+  }
+
+  @if (stats(); as stats) {
+    <!-- Ticket statistics -->
+    <section class="admin__cards" aria-label="Ticket statistics">
+      <tb-statistics-card label="Total tickets" [value]="stats.totalTickets" icon="confirmation_number" />
+      <tb-statistics-card label="Remaining" [value]="stats.remainingTickets" icon="event_available" />
+      <tb-statistics-card label="Reserved" [value]="stats.reservedTickets" icon="lock_clock" />
+      <tb-statistics-card label="Sold" [value]="stats.soldTickets" icon="sell" />
+      <tb-statistics-card
+        label="Revenue"
+        [value]="(stats.totalRevenue | currency: 'VND' : 'symbol' : '1.0-0') ?? '0'"
+        icon="payments"
+      />
+    </section>
+
+    <!-- Revenue by ticket type -->
+    <mat-card class="admin__panel" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Revenue by ticket type</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <table mat-table [dataSource]="stats.ticketTypes" class="admin__table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Ticket type</th>
+            <td mat-cell *matCellDef="let t">{{ t.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="sold">
+            <th mat-header-cell *matHeaderCellDef>Sold</th>
+            <td mat-cell *matCellDef="let t">{{ t.sold }} / {{ t.total }}</td>
+          </ng-container>
+          <ng-container matColumnDef="reserved">
+            <th mat-header-cell *matHeaderCellDef>Reserved</th>
+            <td mat-cell *matCellDef="let t">{{ t.reserved }}</td>
+          </ng-container>
+          <ng-container matColumnDef="remaining">
+            <th mat-header-cell *matHeaderCellDef>Remaining</th>
+            <td mat-cell *matCellDef="let t">{{ t.remaining }}</td>
+          </ng-container>
+          <ng-container matColumnDef="revenue">
+            <th mat-header-cell *matHeaderCellDef>Revenue</th>
+            <td mat-cell *matCellDef="let t">
+              {{ t.revenue | currency: 'VND' : 'symbol' : '1.0-0' }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="revenueColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: revenueColumns"></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Active reservations (live) -->
+    <mat-card class="admin__panel" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>Active reservations</mat-card-title>
+        <mat-card-subtitle>{{ stats.activeReservations.length }} currently held</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @if (stats.activeReservations.length === 0) {
+          <p class="admin__empty">No active reservations right now.</p>
+        } @else {
+          <table mat-table [dataSource]="stats.activeReservations" class="admin__table">
+            <ng-container matColumnDef="reservationId">
+              <th mat-header-cell *matHeaderCellDef>Reservation ID</th>
+              <td mat-cell *matCellDef="let r" class="admin__mono">{{ r.reservationId }}</td>
+            </ng-container>
+            <ng-container matColumnDef="ticketTypeName">
+              <th mat-header-cell *matHeaderCellDef>Ticket type</th>
+              <td mat-cell *matCellDef="let r">{{ r.ticketTypeName }}</td>
+            </ng-container>
+            <ng-container matColumnDef="quantity">
+              <th mat-header-cell *matHeaderCellDef>Qty</th>
+              <td mat-cell *matCellDef="let r">{{ r.quantity }}</td>
+            </ng-container>
+            <ng-container matColumnDef="expiresAt">
+              <th mat-header-cell *matHeaderCellDef>Expiration</th>
+              <td mat-cell *matCellDef="let r">
+                <tb-countdown-timer [expiresAt]="r.expiresAt" />
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let r">{{ r.status }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="reservationColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: reservationColumns"></tr>
+          </table>
+        }
+      </mat-card-content>
+    </mat-card>
+  } @else if (loading()) {
+    <tb-loading-spinner message="Loading dashboard…" />
+  }
+</main>

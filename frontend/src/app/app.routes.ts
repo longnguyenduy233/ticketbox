@@ -1,4 +1,8 @@
 import { Routes } from '@angular/router';
+import { provideState } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { adminFeature } from './state/admin/admin.feature';
+import * as adminEffects from './state/admin/admin.effects';
 
 export const routes: Routes = [
   {
@@ -10,6 +14,13 @@ export const routes: Routes = [
     path: 'booking',
     // Ticket selection + reservation summary.
     loadComponent: () => import('./features/booking/booking').then((m) => m.Booking),
+  },
+  {
+    path: 'admin',
+    // Admin dashboard; state + effects are lazy-loaded with the route to keep them out of the main bundle.
+    loadComponent: () =>
+      import('./features/admin/admin-dashboard').then((m) => m.AdminDashboard),
+    providers: [provideState(adminFeature), provideEffects(adminEffects)],
   },
   {
     path: 'booking/success/:id',

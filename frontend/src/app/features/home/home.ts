@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
+import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatChipsModule } from '@angular/material/chips';
 import { LoadingSpinner, TicketCard } from 'shared-ui';
@@ -22,7 +23,7 @@ import { TicketTypeSummary } from '../../core/models/event.models';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [MatToolbarModule, MatChipsModule, LoadingSpinner, TicketCard],
+  imports: [RouterLink, MatButtonModule, MatToolbarModule, MatChipsModule, LoadingSpinner, TicketCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.scss',

@@ -64,10 +64,20 @@ export class RealtimeService {
       );
     });
 
-    // Sold/expired are consumed by the admin dashboard (Phase 12); acknowledged here so clients
-    // reliably receive them.
-    connection.on('TicketSold', (_payload: TicketSold) => {});
-    connection.on('ReservationExpired', (_payload: ReservationExpired) => {});
+    // Sold/expired drive the admin dashboard's live refresh (Phase 12).
+    connection.on('TicketSold', (payload: TicketSold) => {
+      this.store.dispatch(
+        RealtimeActions.ticketSold({
+          ticketTypeId: payload.ticketTypeId,
+          soldQuantity: payload.soldQuantity,
+        }),
+      );
+    });
+    connection.on('ReservationExpired', (payload: ReservationExpired) => {
+      this.store.dispatch(
+        RealtimeActions.reservationExpired({ reservationId: payload.reservationId }),
+      );
+    });
   }
 
   private registerLifecycle(connection: HubConnection): void {

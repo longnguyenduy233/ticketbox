@@ -12,5 +12,8 @@ public class ReservationOptions
 
     public int MaxQuantityPerReservation { get; set; } = 10;
 
+    // How often the background worker sweeps for and releases expired reservations.
+    public int CleanupIntervalSeconds { get; set; } = 30;
+
     public TimeSpan HoldDuration => TimeSpan.FromMinutes(HoldMinutes);
 }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TicketBox.Core.Interfaces;
 using TicketBox.Core.Reservations;
+using TicketBox.Infrastructure.BackgroundServices;
 using TicketBox.Infrastructure.Persistence;
 using TicketBox.Infrastructure.Repositories;
 using TicketBox.Infrastructure.Services;
@@ -37,6 +38,9 @@ public static class DependencyInjection
             sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ReservationOptions>>().Value);
 
         services.AddScoped<IReservationService, ReservationService>();
+
+        // Periodically releases expired holds back to inventory (spec §14 Background Services).
+        services.AddHostedService<ReservationCleanupWorker>();
 
         return services;
     }

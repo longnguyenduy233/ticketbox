@@ -372,11 +372,11 @@ Buy button becomes disabled.
 
 ---
 
-# Phase 9 — Background Worker
+# Phase 9 — Background Worker ✅
 
 ---
 
-* [ ] Reservation Cleanup Worker
+* [x] Reservation Cleanup Worker
 
 Runs every 30 seconds.
 
@@ -390,7 +390,7 @@ Reservation status becomes Expired.
 
 ---
 
-* [ ] Release Inventory
+* [x] Release Inventory
 
 ### Acceptance Criteria
 

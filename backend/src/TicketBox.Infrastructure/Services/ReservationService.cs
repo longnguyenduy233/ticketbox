@@ -103,6 +103,60 @@ public class ReservationService : IReservationService
         return reservation is null ? null : Map(reservation, reservation.TicketType!);
     }
 
+    public async Task<int> ExpireDueReservationsAsync(CancellationToken cancellationToken = default)
+    {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
+
+        // Read ids first so each reservation is released in its own SaveChanges. This isolates
+        // an optimistic-concurrency conflict to a single item instead of failing the whole batch.
+        var dueIds = await _context.Reservations
+            .AsNoTracking()
+            .Where(r => r.Status == ReservationStatus.Reserved && r.ExpiresAt <= now)
+            .Select(r => r.Id)
+            .ToListAsync(cancellationToken);
+
+        var expiredCount = 0;
+
+        foreach (var reservationId in dueIds)
+        {
+            var reservation = await _context.Reservations
+                .Include(r => r.TicketType)
+                .FirstOrDefaultAsync(r => r.Id == reservationId, cancellationToken);
+
+            // Re-check status on the fresh load: a payment may have completed it, or a prior
+            // sweep already expired it. This is the primary guard against a duplicate release.
+            if (reservation is null || reservation.Status != ReservationStatus.Reserved)
+            {
+                continue;
+            }
+
+            // Return the held tickets to inventory and mark expired — both in one transaction.
+            reservation.Status = ReservationStatus.Expired;
+            if (reservation.TicketType is not null)
+            {
+                reservation.TicketType.RemainingQuantity += reservation.Quantity;
+            }
+
+            try
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+                expiredCount++;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Another worker or a racing payment updated the row first; skip to avoid a
+                // double release. The RowVersion token makes this the secondary safety net.
+            }
+            finally
+            {
+                // Detach tracked entities so the next iteration (and any failed save) starts clean.
+                _context.ChangeTracker.Clear();
+            }
+        }
+
+        return expiredCount;
+    }
+
     private void ValidateQuantity(int quantity)
     {
         if (quantity <= 0)

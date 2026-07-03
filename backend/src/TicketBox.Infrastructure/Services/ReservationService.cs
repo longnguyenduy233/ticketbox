@@ -22,15 +22,18 @@ public class ReservationService : IReservationService
     private readonly ApplicationDbContext _context;
     private readonly ReservationOptions _options;
     private readonly TimeProvider _timeProvider;
+    private readonly IInventoryNotifier? _notifier;
 
     public ReservationService(
         ApplicationDbContext context,
         ReservationOptions options,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IInventoryNotifier? notifier = null)
     {
         _context = context;
         _options = options;
         _timeProvider = timeProvider;
+        _notifier = notifier;
     }
 
     public async Task<ReservationResult> ReserveAsync(
@@ -75,6 +78,14 @@ public class ReservationService : IReservationService
             {
                 // Single transaction: the inventory decrement and the reservation insert commit together.
                 await _context.SaveChangesAsync(cancellationToken);
+
+                // Tell every client inventory dropped so their availability updates live.
+                if (_notifier is not null)
+                {
+                    await _notifier.TicketInventoryUpdatedAsync(
+                        ticketType.Id, ticketType.RemainingQuantity, cancellationToken);
+                }
+
                 return Map(reservation, ticketType);
             }
             catch (DbUpdateConcurrencyException)
@@ -137,10 +148,25 @@ public class ReservationService : IReservationService
                 reservation.TicketType.RemainingQuantity += reservation.Quantity;
             }
 
+            // Capture before saving; the change tracker is cleared in finally.
+            var releasedTicketTypeId = reservation.TicketTypeId;
+            var remainingAfterRelease = reservation.TicketType?.RemainingQuantity;
+
             try
             {
                 await _context.SaveChangesAsync(cancellationToken);
                 expiredCount++;
+
+                // Notify clients: the hold is gone and inventory went back up.
+                if (_notifier is not null)
+                {
+                    await _notifier.ReservationExpiredAsync(reservationId, cancellationToken);
+                    if (remainingAfterRelease is not null)
+                    {
+                        await _notifier.TicketInventoryUpdatedAsync(
+                            releasedTicketTypeId, remainingAfterRelease.Value, cancellationToken);
+                    }
+                }
             }
             catch (DbUpdateConcurrencyException)
             {

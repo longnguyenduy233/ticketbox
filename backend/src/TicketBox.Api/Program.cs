@@ -1,7 +1,10 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
 using Serilog;
+using TicketBox.Api.Hubs;
 using TicketBox.Api.Middleware;
+using TicketBox.Api.Realtime;
 using TicketBox.Core.Events;
 using TicketBox.Core.Interfaces;
 using TicketBox.Core.Services;
@@ -27,6 +30,14 @@ builder.Services.AddSingleton(TimeProvider.System);
 
 // Application/domain services.
 builder.Services.AddScoped<IEventService, EventService>();
+
+// Real-time inventory broadcasting over SignalR (spec §10). camelCase payloads match the
+// frontend TypeScript contracts. The notifier is the transport-agnostic abstraction domain
+// services depend on; the SignalR implementation lives here in the API layer.
+builder.Services.AddSignalR()
+    .AddJsonProtocol(options =>
+        options.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
+builder.Services.AddSingleton<IInventoryNotifier, SignalRInventoryNotifier>();
 
 // OpenAPI/Swagger so the API surface is browsable during development.
 builder.Services.AddEndpointsApiExplorer();
@@ -58,6 +69,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<InventoryHub>("/hubs/inventory");
 
 app.Run();
 

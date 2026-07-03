@@ -19,11 +19,16 @@ public class PaymentService : IPaymentService
 {
     private readonly ApplicationDbContext _context;
     private readonly TimeProvider _timeProvider;
+    private readonly IInventoryNotifier? _notifier;
 
-    public PaymentService(ApplicationDbContext context, TimeProvider timeProvider)
+    public PaymentService(
+        ApplicationDbContext context,
+        TimeProvider timeProvider,
+        IInventoryNotifier? notifier = null)
     {
         _context = context;
         _timeProvider = timeProvider;
+        _notifier = notifier;
     }
 
     public async Task<PaymentResult> PayAsync(
@@ -72,6 +77,13 @@ public class PaymentService : IPaymentService
         {
             // Order insert + reservation completion commit atomically.
             await _context.SaveChangesAsync(cancellationToken);
+
+            // Tell clients these tickets are now permanently sold.
+            if (_notifier is not null)
+            {
+                await _notifier.TicketSoldAsync(ticketType.Id, reservation.Quantity, cancellationToken);
+            }
+
             return Map(order, reservation, ticketType);
         }
         catch (DbUpdateException)

@@ -1,6 +1,8 @@
 import {
   ApplicationConfig,
+  inject,
   isDevMode,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -18,6 +20,8 @@ import { reservationFeature } from './state/reservation/reservation.feature';
 import * as reservationEffects from './state/reservation/reservation.effects';
 import { paymentFeature } from './state/payment/payment.feature';
 import * as paymentEffects from './state/payment/payment.effects';
+import { realtimeFeature } from './state/realtime/realtime.feature';
+import { RealtimeService } from './core/services/realtime.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -33,7 +37,11 @@ export const appConfig: ApplicationConfig = {
     provideState(eventFeature),
     provideState(reservationFeature),
     provideState(paymentFeature),
+    provideState(realtimeFeature),
     provideEffects(eventEffects, reservationEffects, paymentEffects),
+
+    // Open the realtime inventory connection once at bootstrap (fire-and-forget).
+    provideAppInitializer(() => inject(RealtimeService).start()),
     provideStoreDevtools({
       maxAge: 25,
       logOnly: !isDevMode(),

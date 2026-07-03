@@ -8,5 +8,8 @@ export const EventActions = createActionGroup({
     'Load Event': emptyProps(),
     'Load Event Success': props<{ event: EventSummary }>(),
     'Load Event Failure': props<{ error: string }>(),
+
+    // Pushed from the realtime service when a ticket type's remaining inventory changes.
+    'Inventory Updated': props<{ ticketTypeId: string; remainingQuantity: number }>(),
   },
 });

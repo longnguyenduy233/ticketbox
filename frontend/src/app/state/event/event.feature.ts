@@ -35,6 +35,20 @@ export const eventFeature = createFeature({
       loading: false,
       error,
     })),
+    // Real-time inventory push: patch the affected ticket type and recompute the total remaining
+    // so the home page reflects availability without a reload.
+    on(EventActions.inventoryUpdated, (state, { ticketTypeId, remainingQuantity }): EventState => {
+      if (!state.event) {
+        return state;
+      }
+
+      const ticketTypes = state.event.ticketTypes.map((ticket) =>
+        ticket.id === ticketTypeId ? { ...ticket, remainingQuantity } : ticket,
+      );
+      const remainingTickets = ticketTypes.reduce((sum, ticket) => sum + ticket.remainingQuantity, 0);
+
+      return { ...state, event: { ...state.event, ticketTypes, remainingTickets } };
+    }),
   ),
   // Domain-specific selectors derived from the generated base selectors.
   extraSelectors: ({ selectEvent }) => ({

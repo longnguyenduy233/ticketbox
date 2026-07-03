@@ -446,11 +446,11 @@ Displays
 
 ---
 
-# Phase 11 — WebSocket
+# Phase 11 — WebSocket ✅
 
 ---
 
-* [ ] Configure WebSocket Server
+* [x] Configure WebSocket Server
 
 ### Acceptance Criteria
 
@@ -460,7 +460,7 @@ Automatic reconnect works.
 
 ---
 
-* [ ] Broadcast Inventory Updates
+* [x] Broadcast Inventory Updates
 
 ### Acceptance Criteria
 
@@ -474,7 +474,7 @@ all connected clients receive updates.
 
 ---
 
-* [ ] Frontend WebSocket Service
+* [x] Frontend WebSocket Service
 
 ### Acceptance Criteria
 

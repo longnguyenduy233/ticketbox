@@ -49,6 +49,26 @@ describe('eventReducer', () => {
     expect(state.loading).toBe(false);
     expect(state.error).toBe('boom');
   });
+
+  it('patches remaining inventory and total on inventoryUpdated', () => {
+    const state = eventReducer(
+      { ...initialEventState, event: sampleEvent },
+      EventActions.inventoryUpdated({ ticketTypeId: 'a', remainingQuantity: 80 }),
+    );
+
+    const vip = state.event!.ticketTypes.find((t) => t.id === 'a');
+    expect(vip!.remainingQuantity).toBe(80);
+    // Total recomputed: 80 (VIP) + 250 (Standard) = 330.
+    expect(state.event!.remainingTickets).toBe(330);
+  });
+
+  it('ignores inventoryUpdated when no event is loaded', () => {
+    const state = eventReducer(
+      initialEventState,
+      EventActions.inventoryUpdated({ ticketTypeId: 'a', remainingQuantity: 80 }),
+    );
+    expect(state.event).toBeNull();
+  });
 });
 
 describe('event selectors', () => {

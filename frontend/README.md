@@ -1,59 +1,95 @@
-# TicketboxWeb
+# TicketBox — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.2.
+Angular 21 SPA with **NgRx**, **zoneless change detection**, **OnPush** components, and a **shared-ui** component library.
 
-## Development server
+## Prerequisites
 
-To start a local development server, run:
+- [Node.js 24.x](https://nodejs.org/) (required by Angular 21)
+- Backend API running at http://localhost:5101 (see [root README](../README.md))
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Using nvm:
 
 ```bash
-ng generate component component-name
+nvm install 24
+nvm use 24
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Setup
 
 ```bash
-ng generate --help
+cd frontend
+npm install
 ```
 
-## Building
-
-To build the project run:
+## Run dev server
 
 ```bash
-ng build
+npm start
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Open **http://localhost:4200/**.
 
-## Running unit tests
+The dev server uses `proxy.conf.json` to forward:
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+- `/api/*` → backend REST API
+- `/hubs/*` → SignalR WebSocket hub
+
+Both target **http://localhost:5101**. Start the backend before booking or admin features will fail.
+
+## Build
+
+Production bundle:
 
 ```bash
-ng test
+npm run build
 ```
 
-## Running end-to-end tests
+Output: `dist/ticketbox-web/`
 
-For end-to-end (e2e) testing, run:
+## Tests
 
 ```bash
-ng e2e
+npm test
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Watch mode (default). For a single CI-style run:
 
-## Additional Resources
+```bash
+npx ng test --watch=false
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**67** app tests + **10** shared-ui library tests (Vitest via Angular CLI).
+
+## Project structure
+
+```
+frontend/
+├── src/app/
+│   ├── core/           Models, HTTP services, interceptors
+│   ├── state/          NgRx features (event, reservation, payment, admin, realtime)
+│   └── features/       home, booking, admin (lazy-loaded routes)
+└── projects/shared-ui/ Reusable components (ticket card, countdown, statistics card)
+```
+
+## Routes
+
+| Path | Feature |
+| ---- | ------- |
+| `/` | Home — event info and ticket cards |
+| `/booking` | Ticket selection and reservation |
+| `/booking/:id` | Checkout with countdown timer |
+| `/booking/success/:id` | Order confirmation |
+| `/admin` | Live dashboard (stats, revenue, active holds) |
+
+## Configuration
+
+| File | Purpose |
+| ---- | ------- |
+| `src/environments/environment.ts` | `apiBaseUrl`, `inventoryHubUrl` (relative paths; proxied in dev) |
+| `proxy.conf.json` | Dev proxy target (default port **5101**) |
+
+## Real-time updates
+
+SignalR connects at app startup (`RealtimeService`). Inventory changes on the home page and admin dashboard refresh automatically without a page reload.
+
+See the [root README](../README.md) for Docker, migrations, and backend setup.

@@ -1,0 +1,37 @@
+<mat-toolbar color="primary" class="home__toolbar">
+  <span>TicketBox</span>
+</mat-toolbar>
+
+@if (loading()) {
+  <tb-loading-spinner message="Loading event..." />
+} @else if (error()) {
+  <div class="home__error">
+    <p>{{ error() }}</p>
+    <button matButton="filled" (click)="reload()">Retry</button>
+  </div>
+} @else if (event(); as ev) {
+  <section class="home__hero">
+    <h1 class="home__title">{{ ev.title }}</h1>
+    <p class="home__description">{{ ev.description }}</p>
+    <div class="home__meta">
+      <mat-chip-set>
+        <mat-chip>{{ ev.venue }}</mat-chip>
+        <mat-chip>{{ bookingStatus() }}</mat-chip>
+        <mat-chip>{{ remainingTickets() }} / {{ ev.totalTickets }} tickets left</mat-chip>
+      </mat-chip-set>
+    </div>
+  </section>
+
+  <section class="home__tickets">
+    @for (ticket of ticketTypes(); track ticket.id) {
+      <tb-ticket-card
+        [name]="ticket.name"
+        [price]="ticket.price"
+        [remainingQuantity]="ticket.remainingQuantity"
+        [totalQuantity]="ticket.totalQuantity"
+        [saleClosed]="isSaleClosed()"
+        (buy)="onBuy(ticket)"
+      />
+    }
+  </section>
+}

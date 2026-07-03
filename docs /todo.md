@@ -225,11 +225,11 @@ Returns HTTP 200.
 
 ---
 
-# Phase 5 — Home Page
+# Phase 5 — Home Page ✅
 
 ---
 
-* [ ] Event Page
+* [x] Event Page
 
 ### Acceptance Criteria
 
@@ -244,7 +244,7 @@ Responsive layout.
 
 ---
 
-* [ ] Event NgRx Store
+* [x] Event NgRx Store
 
 ### Acceptance Criteria
 

@@ -2,8 +2,10 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TicketBox.Core.Interfaces;
+using TicketBox.Core.Reservations;
 using TicketBox.Infrastructure.Persistence;
 using TicketBox.Infrastructure.Repositories;
+using TicketBox.Infrastructure.Services;
 
 namespace TicketBox.Infrastructure;
 
@@ -28,6 +30,13 @@ public static class DependencyInjection
 
         // Open generic registration so any BaseEntity gets a repository without per-type wiring.
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+
+        // Reservation policy from configuration, exposed as a plain singleton for the service.
+        services.Configure<ReservationOptions>(configuration.GetSection(ReservationOptions.SectionName));
+        services.AddSingleton(sp =>
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ReservationOptions>>().Value);
+
+        services.AddScoped<IReservationService, ReservationService>();
 
         return services;
     }

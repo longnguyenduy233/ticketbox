@@ -256,13 +256,13 @@ Loading state works.
 
 ---
 
-# Phase 6 — Reservation (Core Feature)
+# Phase 6 — Reservation (Core Feature) ✅
 
 This is the heart of the project.
 
 ---
 
-* [ ] Reserve Ticket API
+* [x] Reserve Ticket API
 
 ```http
 POST /api/reservations
@@ -280,7 +280,7 @@ Returns ReservationId.
 
 ---
 
-* [ ] Prevent Overselling
+* [x] Prevent Overselling
 
 ### Acceptance Criteria
 
@@ -290,7 +290,7 @@ Remaining quantity never becomes negative.
 
 ---
 
-* [ ] Optimistic Concurrency
+* [x] Optimistic Concurrency
 
 ### Acceptance Criteria
 
@@ -300,7 +300,7 @@ Conflicts return proper error responses.
 
 ---
 
-* [ ] Reservation Service
+* [x] Reservation Service
 
 ### Acceptance Criteria
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text.Json;
 using TicketBox.Api.Common;
+using TicketBox.Core.Exceptions;
 
 namespace TicketBox.Api.Middleware;
 
@@ -34,24 +35,53 @@ public class GlobalExceptionMiddleware
         {
             // Correlate the log entry with the response so a user-reported TraceId is searchable.
             var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
-            _logger.LogError(ex, "Unhandled exception. TraceId: {TraceId}", traceId);
 
-            await WriteErrorResponseAsync(context, ex, traceId);
+            var (statusCode, message) = MapException(ex);
+
+            // Expected domain failures are warnings; unexpected ones are errors worth alerting on.
+            if (statusCode == StatusCodes.Status500InternalServerError)
+            {
+                _logger.LogError(ex, "Unhandled exception. TraceId: {TraceId}", traceId);
+            }
+            else
+            {
+                _logger.LogWarning(ex, "Handled domain exception. TraceId: {TraceId}", traceId);
+            }
+
+            await WriteErrorResponseAsync(context, ex, traceId, statusCode, message);
         }
     }
 
-    private async Task WriteErrorResponseAsync(HttpContext context, Exception ex, string traceId)
+    // Translate known domain exceptions into client-facing status codes; everything else is a 500.
+    private static (int StatusCode, string Message) MapException(Exception ex) => ex switch
+    {
+        ValidationException => (StatusCodes.Status400BadRequest, ex.Message),
+        NotFoundException => (StatusCodes.Status404NotFound, ex.Message),
+        InsufficientInventoryException => (StatusCodes.Status409Conflict, ex.Message),
+        ConcurrencyConflictException => (StatusCodes.Status409Conflict, ex.Message),
+        _ => (StatusCodes.Status500InternalServerError,
+            "An unexpected error occurred while processing your request."),
+    };
+
+    private async Task WriteErrorResponseAsync(
+        HttpContext context,
+        Exception ex,
+        string traceId,
+        int statusCode,
+        string message)
     {
         context.Response.ContentType = "application/json";
-        context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        context.Response.StatusCode = statusCode;
 
         var response = new ApiErrorResponse
         {
-            Status = context.Response.StatusCode,
-            Message = "An unexpected error occurred while processing your request.",
+            Status = statusCode,
+            Message = message,
             TraceId = traceId,
-            // Hide stack traces in Production; expose them elsewhere to aid debugging.
-            Detail = _environment.IsDevelopment() ? ex.ToString() : null
+            // Only expose stack traces for unexpected (500) errors outside Production.
+            Detail = statusCode == StatusCodes.Status500InternalServerError && _environment.IsDevelopment()
+                ? ex.ToString()
+                : null
         };
 
         var payload = JsonSerializer.Serialize(response, new JsonSerializerOptions

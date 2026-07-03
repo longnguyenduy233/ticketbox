@@ -6,6 +6,7 @@
 [Oo]bj/
 *.user
 .vs/
+coverage/
 
 # Editor / tooling
 .cursor/

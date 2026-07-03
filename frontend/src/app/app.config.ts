@@ -6,7 +6,7 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideState, provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
@@ -22,6 +22,7 @@ import { paymentFeature } from './state/payment/payment.feature';
 import * as paymentEffects from './state/payment/payment.effects';
 import { realtimeFeature } from './state/realtime/realtime.feature';
 import { RealtimeService } from './core/services/realtime.service';
+import { errorNotificationInterceptor } from './core/interceptors/error-notification.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -29,7 +30,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     // Lazy-loaded animations keep the initial bundle small while enabling Material animations.
     provideAnimationsAsync(),
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors([errorNotificationInterceptor])),
 
     // NgRx: root store + shared feature slices. Event and reservation state is app-wide
     // (used across the home and booking pages), so they are registered here.

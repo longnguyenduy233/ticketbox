@@ -11,7 +11,13 @@ const ticketTypes: TicketTypeSummary[] = [
   { id: 'b', name: 'Standard', price: 700000, totalQuantity: 250, remainingQuantity: 250 },
 ];
 
-function createComponent(queryTicketTypeId: string | null = null) {
+interface CreateOptions {
+  queryTicketTypeId?: string | null;
+  loading?: boolean;
+  error?: string | null;
+}
+
+function createComponent({ queryTicketTypeId = null, loading = false, error = null }: CreateOptions = {}) {
   TestBed.configureTestingModule({
     imports: [Booking],
     providers: [
@@ -20,8 +26,8 @@ function createComponent(queryTicketTypeId: string | null = null) {
         selectors: [
           { selector: selectTicketTypes, value: ticketTypes },
           { selector: selectBookingStatus, value: 'OnSale' },
-          { selector: selectLoading, value: false },
-          { selector: selectError, value: null },
+          { selector: selectLoading, value: loading },
+          { selector: selectError, value: error },
         ],
       }),
       {
@@ -31,6 +37,10 @@ function createComponent(queryTicketTypeId: string | null = null) {
     ],
   });
   return TestBed.createComponent(Booking);
+}
+
+function reserveButton(fixture: { nativeElement: HTMLElement }): HTMLButtonElement | null {
+  return (fixture.nativeElement as HTMLElement).querySelector('button[type="submit"]');
 }
 
 describe('Booking', () => {
@@ -69,12 +79,29 @@ describe('Booking', () => {
   });
 
   it('preselects the ticket type from the query parameter', () => {
-    const fixture = createComponent('b');
+    const fixture = createComponent({ queryTicketTypeId: 'b' });
     fixture.detectChanges();
     const c = fixture.componentInstance as unknown as {
       selectedTicket: () => TicketTypeSummary | null;
     };
 
     expect(c.selectedTicket()?.id).toBe('b');
+  });
+
+  it('shows a loading label and disables reserve while reserving (prevents duplicate submits)', async () => {
+    const fixture = createComponent({ queryTicketTypeId: 'b', loading: true });
+    await fixture.whenStable();
+
+    const button = reserveButton(fixture);
+    expect(button?.disabled).toBe(true);
+    expect(button?.textContent).toContain('Reserving…');
+  });
+
+  it('displays a user-friendly API error message (e.g. sold out)', async () => {
+    const fixture = createComponent({ error: 'Tickets Sold Out.' });
+    await fixture.whenStable();
+
+    const alert = (fixture.nativeElement as HTMLElement).querySelector('.booking__error');
+    expect(alert?.textContent).toContain('Tickets Sold Out.');
   });
 });

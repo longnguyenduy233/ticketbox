@@ -42,22 +42,28 @@
         </div>
       </mat-card-content>
 
-      @if (paymentError()) {
+      @if (expired()) {
+        <mat-card-content>
+          <p class="booking__error" role="alert">
+            This reservation has expired. Please start a new booking.
+          </p>
+        </mat-card-content>
+      } @else if (paymentError()) {
         <mat-card-content>
           <p class="booking__error" role="alert">{{ paymentError() }}</p>
         </mat-card-content>
       }
 
       <mat-card-actions align="end">
-        <!-- Payment is blocked once the reservation expires or while a payment is in flight. -->
-        <button
-          mat-flat-button
-          color="primary"
-          [disabled]="expired() || paying()"
-          (click)="pay()"
-        >
-          {{ paying() ? 'Processing…' : 'Proceed to payment' }}
-        </button>
+        <!-- Once the hold lapses, payment is no longer possible: offer a fresh booking instead. -->
+        @if (expired()) {
+          <a routerLink="/booking" mat-flat-button color="primary">Start a new booking</a>
+        } @else {
+          <!-- Disabled while a payment is in flight to prevent duplicate submissions. -->
+          <button mat-flat-button color="primary" [disabled]="paying()" (click)="pay()">
+            {{ paying() ? 'Processing…' : 'Proceed to payment' }}
+          </button>
+        }
       </mat-card-actions>
     </mat-card>
   } @else {

@@ -29,7 +29,7 @@ function makeReservation(overrides: Partial<Reservation> = {}): Reservation {
   };
 }
 
-function createComponent(reservation: Reservation) {
+function createComponent(reservation: Reservation, paymentLoading = false) {
   TestBed.configureTestingModule({
     imports: [BookingDetail],
     providers: [
@@ -39,7 +39,7 @@ function createComponent(reservation: Reservation) {
           { selector: selectCurrent, value: reservation },
           { selector: selectLoading, value: false },
           { selector: selectError, value: null },
-          { selector: selectPaymentLoading, value: false },
+          { selector: selectPaymentLoading, value: paymentLoading },
           { selector: selectPaymentError, value: null },
         ],
       }),
@@ -53,6 +53,10 @@ function paymentButton(fixture: { nativeElement: HTMLElement }): HTMLButtonEleme
   return (fixture.nativeElement as HTMLElement).querySelector('mat-card-actions button');
 }
 
+function newBookingCta(fixture: { nativeElement: HTMLElement }): HTMLAnchorElement | null {
+  return (fixture.nativeElement as HTMLElement).querySelector('mat-card-actions a');
+}
+
 describe('BookingDetail', () => {
   // overrideSelector mutates shared selector singletons; reset so overrides don't leak to other specs.
   afterEach(() => TestBed.inject(MockStore).resetSelectors());
@@ -64,21 +68,36 @@ describe('BookingDetail', () => {
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('tb-countdown-timer')).not.toBeNull();
     expect(paymentButton(fixture)?.disabled).toBe(false);
+    expect(paymentButton(fixture)?.textContent).toContain('Proceed to payment');
   });
 
-  it('disables payment when the reservation is already expired', async () => {
+  it('shows a loading label and disables payment while paying (prevents duplicate submits)', async () => {
+    const fixture = createComponent(makeReservation(), true);
+    await fixture.whenStable();
+
+    const button = paymentButton(fixture);
+    expect(button?.disabled).toBe(true);
+    expect(button?.textContent).toContain('Processing…');
+  });
+
+  it('replaces payment with a new-booking CTA when the reservation is already expired', async () => {
     const fixture = createComponent(makeReservation({ status: 'Expired' }));
     await fixture.whenStable();
 
-    expect(paymentButton(fixture)?.disabled).toBe(true);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(paymentButton(fixture)).toBeNull();
+    expect(el.textContent).toContain('This reservation has expired.');
+    expect(newBookingCta(fixture)?.getAttribute('href')).toBe('/booking');
   });
 
-  it('shows the expired message and disables payment once the hold lapses', async () => {
+  it('shows the expired message and a new-booking CTA once the hold lapses', async () => {
     const fixture = createComponent(makeReservation({ expiresAt: new Date(Date.now() - 1000).toISOString() }));
     await fixture.whenStable();
 
     const el = fixture.nativeElement as HTMLElement;
     expect(el.textContent).toContain('Reservation expired.');
-    expect(paymentButton(fixture)?.disabled).toBe(true);
+    expect(el.textContent).toContain('This reservation has expired.');
+    expect(paymentButton(fixture)).toBeNull();
+    expect(newBookingCta(fixture)).not.toBeNull();
   });
 });

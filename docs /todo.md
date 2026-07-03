@@ -590,11 +590,11 @@ Duplicate submissions are prevented.
 
 ---
 
-# Phase 15 — Testing
+# Phase 15 — Testing ✅
 
 ---
 
-* [ ] Backend Unit Tests
+* [x] Backend Unit Tests
 
 ### Acceptance Criteria
 
@@ -608,7 +608,7 @@ Coverage ≥ 80% for business logic.
 
 ---
 
-* [ ] Frontend Unit Tests
+* [x] Frontend Unit Tests
 
 ### Acceptance Criteria
 
@@ -621,7 +621,7 @@ Tests cover
 
 ---
 
-* [ ] Integration Tests
+* [x] Integration Tests
 
 ### Acceptance Criteria
 

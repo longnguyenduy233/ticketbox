@@ -342,11 +342,11 @@ Displays
 
 ---
 
-# Phase 8 — Countdown Timer
+# Phase 8 — Countdown Timer ✅
 
 ---
 
-* [ ] Countdown Component
+* [x] Countdown Component
 
 ### Acceptance Criteria
 
@@ -358,7 +358,7 @@ Shows expiration.
 
 ---
 
-* [ ] Reservation Expired UI
+* [x] Reservation Expired UI
 
 ### Acceptance Criteria
 

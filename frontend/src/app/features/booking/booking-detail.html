@@ -36,7 +36,18 @@
             <dd>{{ reservation.expiresAt | date: 'medium' }}</dd>
           </div>
         </dl>
+
+        <div class="booking__countdown">
+          <tb-countdown-timer [expiresAt]="reservation.expiresAt" (expired)="onExpired()" />
+        </div>
       </mat-card-content>
+
+      <mat-card-actions align="end">
+        <!-- Payment lands in Phase 10; the action is blocked once the reservation expires. -->
+        <button mat-flat-button color="primary" [disabled]="expired()">
+          Proceed to payment
+        </button>
+      </mat-card-actions>
     </mat-card>
   } @else {
     <mat-card class="booking__notice" appearance="outlined">

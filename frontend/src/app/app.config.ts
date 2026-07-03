@@ -6,12 +6,16 @@ import {
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { provideStore } from '@ngrx/store';
+import { provideState, provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 import { routes } from './app.routes';
 import { metaReducers, ROOT_REDUCERS } from './store';
+import { eventFeature } from './state/event/event.feature';
+import * as eventEffects from './state/event/event.effects';
+import { reservationFeature } from './state/reservation/reservation.feature';
+import * as reservationEffects from './state/reservation/reservation.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -21,9 +25,12 @@ export const appConfig: ApplicationConfig = {
     provideAnimationsAsync(),
     provideHttpClient(withFetch()),
 
-    // NgRx: root store + effects. DevTools are disabled outside dev builds.
+    // NgRx: root store + shared feature slices. Event and reservation state is app-wide
+    // (used across the home and booking pages), so they are registered here.
     provideStore(ROOT_REDUCERS, { metaReducers }),
-    provideEffects([]),
+    provideState(eventFeature),
+    provideState(reservationFeature),
+    provideEffects(eventEffects, reservationEffects),
     provideStoreDevtools({
       maxAge: 25,
       logOnly: !isDevMode(),

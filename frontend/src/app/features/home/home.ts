@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatChipsModule } from '@angular/material/chips';
@@ -28,6 +29,7 @@ import { TicketTypeSummary } from '../../core/models/event.models';
 })
 export class Home implements OnInit {
   private readonly store = inject(Store);
+  private readonly router = inject(Router);
 
   protected readonly event = this.store.selectSignal(selectEvent);
   protected readonly ticketTypes = this.store.selectSignal(selectTicketTypes);
@@ -45,9 +47,10 @@ export class Home implements OnInit {
   }
 
   protected onBuy(ticketType: TicketTypeSummary): void {
-    // Reservation flow (navigation to booking) is implemented in a later phase.
-    // Placeholder keeps the presentational contract intact for now.
-    void ticketType;
+    // Carry the chosen category to the booking page so it starts preselected.
+    void this.router.navigate(['/booking'], {
+      queryParams: { ticketTypeId: ticketType.id },
+    });
   }
 
   protected reload(): void {

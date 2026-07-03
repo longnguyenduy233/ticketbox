@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Home } from './home';
 import { EventSummary } from '../../core/models/event.models';
@@ -31,6 +32,7 @@ describe('Home', () => {
     await TestBed.configureTestingModule({
       imports: [Home],
       providers: [
+        provideRouter([]),
         provideMockStore({
           selectors: [
             { selector: selectEvent, value: sampleEvent },

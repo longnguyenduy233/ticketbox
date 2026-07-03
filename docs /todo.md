@@ -313,11 +313,11 @@ Business rules:
 
 ---
 
-# Phase 7 — Booking Page
+# Phase 7 — Booking Page ✅
 
 ---
 
-* [ ] Ticket Selection Screen
+* [x] Ticket Selection Screen
 
 ### Acceptance Criteria
 
@@ -330,7 +330,7 @@ Validation works.
 
 ---
 
-* [ ] Reservation Summary
+* [x] Reservation Summary
 
 ### Acceptance Criteria
 

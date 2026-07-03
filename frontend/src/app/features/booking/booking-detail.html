@@ -1,0 +1,49 @@
+<mat-toolbar color="primary" class="booking-toolbar">
+  <a routerLink="/" class="brand" aria-label="Back to home">TicketBox</a>
+  <span class="spacer"></span>
+</mat-toolbar>
+
+<main class="booking">
+  @if (loading()) {
+    <tb-loading-spinner message="Loading your reservation…" />
+  } @else if (reservation(); as reservation) {
+    <header class="booking__header">
+      <h1>Reservation confirmed</h1>
+    </header>
+
+    <mat-card class="booking__summary" appearance="outlined">
+      <mat-card-header>
+        <mat-card-title>{{ reservation.ticketTypeName }}</mat-card-title>
+        <mat-card-subtitle>Status: {{ reservation.status }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <dl class="summary">
+          <div class="summary__row">
+            <dt>Quantity</dt>
+            <dd>{{ reservation.quantity }}</dd>
+          </div>
+          <div class="summary__row">
+            <dt>Unit price</dt>
+            <dd>{{ reservation.unitPrice | currency: 'VND' : 'symbol' : '1.0-0' }}</dd>
+          </div>
+          <div class="summary__row summary__row--total">
+            <dt>Total price</dt>
+            <dd>{{ reservation.totalPrice | currency: 'VND' : 'symbol' : '1.0-0' }}</dd>
+          </div>
+          <div class="summary__row">
+            <dt>Reserved until</dt>
+            <dd>{{ reservation.expiresAt | date: 'medium' }}</dd>
+          </div>
+        </dl>
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <mat-card class="booking__notice" appearance="outlined">
+      <mat-card-content>
+        <p role="alert">{{ error() ?? 'Reservation not found.' }}</p>
+        <a routerLink="/booking" mat-flat-button color="primary">Start a new booking</a>
+      </mat-card-content>
+    </mat-card>
+  }
+</main>

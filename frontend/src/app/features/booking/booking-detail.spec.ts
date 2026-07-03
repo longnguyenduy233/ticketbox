@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BookingDetail } from './booking-detail';
 import { Reservation } from '../../core/models/reservation.models';
 import {
@@ -54,6 +54,9 @@ function paymentButton(fixture: { nativeElement: HTMLElement }): HTMLButtonEleme
 }
 
 describe('BookingDetail', () => {
+  // overrideSelector mutates shared selector singletons; reset so overrides don't leak to other specs.
+  afterEach(() => TestBed.inject(MockStore).resetSelectors());
+
   it('renders the countdown and enables payment for an active reservation', async () => {
     const fixture = createComponent(makeReservation());
     await fixture.whenStable();

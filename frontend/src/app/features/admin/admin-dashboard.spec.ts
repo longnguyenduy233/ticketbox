@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AdminDashboard } from './admin-dashboard';
 import { DashboardStats } from '../../core/models/admin.models';
 import { selectError, selectLoading, selectStats } from '../../state/admin/admin.feature';
@@ -36,6 +36,9 @@ const stats: DashboardStats = {
 };
 
 describe('AdminDashboard', () => {
+  // overrideSelector mutates shared selector singletons; reset so overrides don't leak to other specs.
+  afterEach(() => TestBed.inject(MockStore).resetSelectors());
+
   it('renders statistics, revenue by type, and active reservations', async () => {
     TestBed.configureTestingModule({
       imports: [AdminDashboard],

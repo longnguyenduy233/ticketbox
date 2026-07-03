@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Home } from './home';
 import { EventSummary } from '../../core/models/event.models';
 import {
@@ -46,6 +46,9 @@ describe('Home', () => {
       ],
     }).compileComponents();
   });
+
+  // overrideSelector mutates shared selector singletons; reset so overrides don't leak to other specs.
+  afterEach(() => TestBed.inject(MockStore).resetSelectors());
 
   it('renders the event title and a ticket card per type', async () => {
     const fixture = TestBed.createComponent(Home);

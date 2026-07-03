@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { BookingSuccess } from './booking-success';
 import { Order } from '../../core/models/payment.models';
 import { selectError, selectLoading, selectOrder } from '../../state/payment/payment.feature';
@@ -17,6 +17,9 @@ const order: Order = {
 };
 
 describe('BookingSuccess', () => {
+  // overrideSelector mutates shared selector singletons; reset so overrides don't leak to other specs.
+  afterEach(() => TestBed.inject(MockStore).resetSelectors());
+
   it('renders the booking id, ticket, price, and purchase time', async () => {
     TestBed.configureTestingModule({
       imports: [BookingSuccess],

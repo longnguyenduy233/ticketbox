@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Booking } from './booking';
 import { TicketTypeSummary } from '../../core/models/event.models';
 import { selectBookingStatus, selectTicketTypes } from '../../state/event/event.feature';
@@ -34,6 +34,9 @@ function createComponent(queryTicketTypeId: string | null = null) {
 }
 
 describe('Booking', () => {
+  // overrideSelector mutates shared selector singletons; reset so overrides don't leak to other specs.
+  afterEach(() => TestBed.inject(MockStore).resetSelectors());
+
   it('computes the total price from the selected ticket and quantity', () => {
     const fixture = createComponent();
     const c = fixture.componentInstance as unknown as {

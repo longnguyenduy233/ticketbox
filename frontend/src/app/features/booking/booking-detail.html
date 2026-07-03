@@ -42,10 +42,21 @@
         </div>
       </mat-card-content>
 
+      @if (paymentError()) {
+        <mat-card-content>
+          <p class="booking__error" role="alert">{{ paymentError() }}</p>
+        </mat-card-content>
+      }
+
       <mat-card-actions align="end">
-        <!-- Payment lands in Phase 10; the action is blocked once the reservation expires. -->
-        <button mat-flat-button color="primary" [disabled]="expired()">
-          Proceed to payment
+        <!-- Payment is blocked once the reservation expires or while a payment is in flight. -->
+        <button
+          mat-flat-button
+          color="primary"
+          [disabled]="expired() || paying()"
+          (click)="pay()"
+        >
+          {{ paying() ? 'Processing…' : 'Proceed to payment' }}
         </button>
       </mat-card-actions>
     </mat-card>

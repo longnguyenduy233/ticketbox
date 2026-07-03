@@ -16,6 +16,8 @@ import { eventFeature } from './state/event/event.feature';
 import * as eventEffects from './state/event/event.effects';
 import { reservationFeature } from './state/reservation/reservation.feature';
 import * as reservationEffects from './state/reservation/reservation.effects';
+import { paymentFeature } from './state/payment/payment.feature';
+import * as paymentEffects from './state/payment/payment.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -30,7 +32,8 @@ export const appConfig: ApplicationConfig = {
     provideStore(ROOT_REDUCERS, { metaReducers }),
     provideState(eventFeature),
     provideState(reservationFeature),
-    provideEffects(eventEffects, reservationEffects),
+    provideState(paymentFeature),
+    provideEffects(eventEffects, reservationEffects, paymentEffects),
     provideStoreDevtools({
       maxAge: 25,
       logOnly: !isDevMode(),

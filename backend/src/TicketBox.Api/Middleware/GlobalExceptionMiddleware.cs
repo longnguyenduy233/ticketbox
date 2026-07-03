@@ -59,6 +59,7 @@ public class GlobalExceptionMiddleware
         NotFoundException => (StatusCodes.Status404NotFound, ex.Message),
         InsufficientInventoryException => (StatusCodes.Status409Conflict, ex.Message),
         ConcurrencyConflictException => (StatusCodes.Status409Conflict, ex.Message),
+        ReservationExpiredException => (StatusCodes.Status409Conflict, ex.Message),
         _ => (StatusCodes.Status500InternalServerError,
             "An unexpected error occurred while processing your request."),
     };

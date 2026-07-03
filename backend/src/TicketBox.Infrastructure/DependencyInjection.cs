@@ -38,6 +38,7 @@ public static class DependencyInjection
             sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<ReservationOptions>>().Value);
 
         services.AddScoped<IReservationService, ReservationService>();
+        services.AddScoped<IPaymentService, PaymentService>();
 
         // Periodically releases expired holds back to inventory (spec §14 Background Services).
         services.AddHostedService<ReservationCleanupWorker>();

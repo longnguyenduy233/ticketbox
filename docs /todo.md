@@ -400,11 +400,11 @@ No duplicate releases occur.
 
 ---
 
-# Phase 10 — Payment
+# Phase 10 — Payment ✅
 
 ---
 
-* [ ] Payment API
+* [x] Payment API
 
 ```http
 POST /api/payments
@@ -423,7 +423,7 @@ Reservation becomes Completed.
 
 ---
 
-* [ ] Idempotent Payment
+* [x] Idempotent Payment
 
 ### Acceptance Criteria
 
@@ -433,7 +433,7 @@ does not create duplicate orders.
 
 ---
 
-* [ ] Booking Success Page
+* [x] Booking Success Page
 
 ### Acceptance Criteria
 

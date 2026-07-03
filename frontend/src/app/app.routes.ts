@@ -12,6 +12,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/booking/booking').then((m) => m.Booking),
   },
   {
+    path: 'booking/success/:id',
+    // Confirmation page for a completed order.
+    loadComponent: () =>
+      import('./features/booking/booking-success').then((m) => m.BookingSuccess),
+  },
+  {
     path: 'booking/:id',
     // Reservation detail / checkout for a created reservation.
     loadComponent: () =>

@@ -8,6 +8,10 @@ import {
   selectError,
   selectLoading,
 } from '../../state/reservation/reservation.feature';
+import {
+  selectError as selectPaymentError,
+  selectLoading as selectPaymentLoading,
+} from '../../state/payment/payment.feature';
 
 function makeReservation(overrides: Partial<Reservation> = {}): Reservation {
   return {
@@ -35,6 +39,8 @@ function createComponent(reservation: Reservation) {
           { selector: selectCurrent, value: reservation },
           { selector: selectLoading, value: false },
           { selector: selectError, value: null },
+          { selector: selectPaymentLoading, value: false },
+          { selector: selectPaymentError, value: null },
         ],
       }),
       { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'r1' } } } },

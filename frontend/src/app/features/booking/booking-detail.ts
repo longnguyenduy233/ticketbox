@@ -19,6 +19,11 @@ import {
   selectError,
   selectLoading,
 } from '../../state/reservation/reservation.feature';
+import { PaymentActions } from '../../state/payment/payment.actions';
+import {
+  selectError as selectPaymentError,
+  selectLoading as selectPaymentLoading,
+} from '../../state/payment/payment.feature';
 
 /**
  * Reservation detail / checkout landing. Reads the reservation created on the booking screen,
@@ -49,6 +54,8 @@ export class BookingDetail implements OnInit {
   protected readonly reservation = this.store.selectSignal(selectCurrent);
   protected readonly loading = this.store.selectSignal(selectLoading);
   protected readonly error = this.store.selectSignal(selectError);
+  protected readonly paying = this.store.selectSignal(selectPaymentLoading);
+  protected readonly paymentError = this.store.selectSignal(selectPaymentError);
 
   // Flipped by the countdown when the hold window elapses.
   private readonly timedOut = signal(false);
@@ -68,5 +75,16 @@ export class BookingDetail implements OnInit {
 
   protected onExpired(): void {
     this.timedOut.set(true);
+  }
+
+  protected pay(): void {
+    const reservation = this.reservation();
+    if (!reservation || this.expired() || this.paying()) {
+      return;
+    }
+
+    this.store.dispatch(
+      PaymentActions.pay({ request: { reservationId: reservation.reservationId } }),
+    );
   }
 }
